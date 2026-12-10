@@ -377,9 +377,9 @@
 
     render();
 
-    // Seções: Contatos | Planos | Acessos | Links
+    // Seções: Contatos | Vendas | Acessos | Links
     var planos = null, acessos = null, links = null;
-    var abas = [['tab-contatos', 'aba-contatos', 'Contatos'], ['tab-planos', 'aba-planos', 'Planos'], ['tab-acessos', 'aba-acessos', 'Acessos'], ['tab-links', 'aba-links', 'Links']];
+    var abas = [['tab-contatos', 'aba-contatos', 'Contatos'], ['tab-planos', 'aba-planos', 'Vendas'], ['tab-acessos', 'aba-acessos', 'Acessos'], ['tab-links', 'aba-links', 'Links']];
     function abrirAba(idx) {
       abas.forEach(function (a, i) {
         $(a[0]).setAttribute('aria-selected', String(i === idx)); $(a[0]).tabIndex = i === idx ? 0 : -1; $(a[1]).hidden = i !== idx;

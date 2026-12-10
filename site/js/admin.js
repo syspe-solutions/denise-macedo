@@ -2,7 +2,7 @@
   'use strict';
 
   var CFG = window.SITE_CONFIG || {};
-  var K_LEADS = 'denise_leads_v1', K_HASH = 'denise_admin_hash_v1', K_SESSAO = 'denise_admin_ok', K_ABA = 'denise_admin_aba';
+  var K_LEADS = 'denise_leads_v1', K_HASH = 'denise_admin_hash_v1', K_SESSAO = 'denise_admin_ok', K_ABA = 'denise_admin_aba_v2';
 
   var STATUS = [
     ['novo', 'Novo', '#9E4524'], ['contatado', 'Contatado', '#B07A12'], ['cotacao', 'Em cotação', '#3B6EA5'],
@@ -377,19 +377,20 @@
 
     render();
 
-    // Seções: Contatos | Acessos | Links
-    var acessos = null, links = null;
-    var abas = [['tab-contatos', 'aba-contatos', 'Contatos'], ['tab-acessos', 'aba-acessos', 'Acessos'], ['tab-links', 'aba-links', 'Links']];
+    // Seções: Contatos | Planos | Acessos | Links
+    var planos = null, acessos = null, links = null;
+    var abas = [['tab-contatos', 'aba-contatos', 'Contatos'], ['tab-planos', 'aba-planos', 'Planos'], ['tab-acessos', 'aba-acessos', 'Acessos'], ['tab-links', 'aba-links', 'Links']];
     function abrirAba(idx) {
       abas.forEach(function (a, i) {
         $(a[0]).setAttribute('aria-selected', String(i === idx)); $(a[0]).tabIndex = i === idx ? 0 : -1; $(a[1]).hidden = i !== idx;
       });
       document.title = abas[idx][2] + ' – Painel – Macêdo Negócios';
-      if (idx === 1) {
+      if (idx === 1 && !planos) planos = window.PainelPlanos.iniciar({ h: h, $: $, lerJSON: lerJSON, gravar: gravar, aviso: aviso, uid: uid, baixar: baixar, celula: celula });
+      if (idx === 2) {
         if (!acessos) acessos = window.PainelAcessos.iniciar({ h: h, $: $, lerJSON: lerJSON, gravar: gravar, lerTexto: lerTexto, aviso: aviso });
         else acessos.render();
       }
-      if (idx === 2 && !links) links = window.PainelLinks.iniciar({ h: h, $: $, lerTexto: lerTexto, gravar: gravar, aviso: aviso, siteUrl: CFG.siteUrl });
+      if (idx === 3 && !links) links = window.PainelLinks.iniciar({ h: h, $: $, lerTexto: lerTexto, gravar: gravar, aviso: aviso, siteUrl: CFG.siteUrl });
       try { sessionStorage.setItem(K_ABA, String(idx)); } catch (e) { /* ok */ }
       window.scrollTo(0, 0);
     }

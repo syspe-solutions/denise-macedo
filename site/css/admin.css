@@ -189,12 +189,61 @@ body.admin { padding-bottom: 0; font-size: 16px; line-height: 1.5; background: v
 .nota-campo { color: var(--erro); font-weight: 600; font-size: 14px; min-height: 1.3em; }
 .bloco code { background: var(--papel-2); padding: 1px 6px; border-radius: 6px 1px; font-size: 13.5px; }
 
+/* ---------- Planos (vendas) ----------
+   Conceito: a conta de fechamento de caixa. Os totais aparecem como a própria
+   operação, Vendas − Despesas = Lucro, e o lucro leva o duplo sublinhado das
+   somas contábeis. É a ousadia desta aba; o resto segue o painel. */
+.conta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px clamp(14px, 2.4vw, 28px); padding: 4px 0 18px; border-bottom: 1px solid var(--linha); }
+.conta__termo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.conta__termo span { font: 600 14px var(--texto); color: var(--suave); }
+.conta__termo b { font: 400 clamp(28px, 3.6vw, 40px)/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--tinta); overflow-wrap: anywhere; }
+.conta__termo--lucro b { font-size: clamp(36px, 5vw, 56px); color: #1F6B42; padding-bottom: 4px; border-bottom: 4px double currentColor; align-self: flex-start; }
+.conta__termo--lucro small { font: 600 14px var(--texto); color: var(--suave); margin-top: 6px; }
+.conta__op { font: 400 clamp(26px, 3vw, 36px)/1.25 var(--display); color: var(--marca); padding-bottom: 2px; }
+.conta__termo--lucro { margin-left: 2px; }
+.admin .negativo, .conta__termo--lucro b.negativo { color: var(--erro); }
+
+.form-plano { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)) minmax(0, 1fr); gap: 16px; align-items: end; }
+.ctl--dinheiro { font-variant-numeric: tabular-nums; text-align: right; }
+.admin .campo--lucro .rotulo { font: 600 14px var(--texto); letter-spacing: 0; text-transform: none; color: var(--tinta); }
+.lucro-ao-vivo { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; padding: 0 14px; background: var(--menta-claro); border-radius: 12px 3px; font: 700 17px var(--texto); font-variant-numeric: tabular-nums; color: #1F6B42; }
+.lucro-ao-vivo.negativo { background: #FBEDEB; }
+.form-plano__fim { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.form-plano__fim .erro-msg { margin-right: auto; min-height: 0; }
+
+.tabela--planos { --cols: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) auto; }
+.tabela--planos .tabela__cab span:nth-child(n+2):nth-child(-n+4) { text-align: right; }
+.tabela--planos .tabela__cab span:last-child { min-width: 172px; }
+.venda { display: grid; grid-template-columns: var(--cols); gap: 10px 16px; align-items: center; padding: 14px 20px; border-top: 1px solid var(--linha); }
+#pl-lista > .venda:first-child { border-top: 0; }
+.venda--editando { background: #FBEFE9; }
+@media (hover: hover) and (pointer: fine) { .venda:hover { background: #FBF8F3; } .venda--editando:hover { background: #FBEFE9; } }
+.venda__plano { min-width: 0; }
+.venda__plano b { display: block; font: 600 16px/1.3 var(--texto); }
+.venda__plano span { font-size: 14px; color: var(--suave); font-variant-numeric: tabular-nums; }
+.venda__num { text-align: right; font: 500 15.5px var(--texto); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.venda__num--desp { color: var(--suave); }
+.venda__num--lucro { font-weight: 700; color: #1F6B42; }
+.venda__rot { display: none; }
+.venda__acoes { display: flex; gap: 8px; justify-content: flex-end; min-width: 172px; }
+
+@container (max-width: 700px) {
+  .tabela--planos .tabela__cab { display: none; }
+  .venda { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "plano plano plano" "v d l" "acoes acoes acoes"; padding: 16px; }
+  .venda__plano { grid-area: plano; }
+  .venda__num { text-align: left; white-space: normal; min-width: 0; }
+  .venda__num--desp { white-space: nowrap; }
+  .venda__rot { display: block; font: 600 12.5px var(--texto); color: var(--suave); }
+  .venda__acoes { grid-area: acoes; justify-content: flex-start; min-width: 0; }
+}
+
 /* ---------- Aviso (toast) ---------- */
 .aviso-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 12px 20px; border-radius: 14px 3px; font-weight: 600; z-index: 90; max-width: calc(100vw - 32px); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 
 /* ---------- Telas menores ---------- */
 @media (max-width: 1000px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-plano { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grade-ac { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
@@ -223,4 +272,9 @@ body.admin { padding-bottom: 0; font-size: 16px; line-height: 1.5; background: v
   .link-linha { grid-template-columns: minmax(0, 1fr) auto; }
   .link-linha .rot { grid-column: 1 / -1; }
   .pag-cab { align-items: flex-start; }
+  .form-plano { grid-template-columns: minmax(0, 1fr); }
+  .form-plano__fim .btn { flex: 1 1 100%; }
+  .conta__op { display: none; }
+  .conta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .conta__termo--lucro { grid-column: 1 / -1; }
 }

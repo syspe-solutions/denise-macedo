@@ -21,7 +21,7 @@
     <a class="marca" href="index.html" aria-label="Ir ao site"><b>Macêdo Negócios</b><small>Painel da corretora</small></a>
     <div>
       <h1 id="acesso-titulo">Entrar no painel</h1>
-      <p class="acesso__txt" id="acesso-texto" style="margin-top:8px">Digite o código de acesso para ver contatos, acessos e links.</p>
+      <p class="acesso__txt" id="acesso-texto" style="margin-top:8px">Digite o código de acesso para ver contatos, planos, acessos e links.</p>
     </div>
     <form id="form-acesso" novalidate>
       <div class="campo">
@@ -48,6 +48,10 @@
       <button role="tab" id="tab-contatos" aria-controls="aba-contatos" aria-selected="true" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>
         <span>Contatos</span><span class="selo" id="selo-novos" hidden>0</span>
+      </button>
+      <button role="tab" id="tab-planos" aria-controls="aba-planos" aria-selected="false" tabindex="-1" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>
+        <span>Planos</span>
       </button>
       <button role="tab" id="tab-acessos" aria-controls="aba-acessos" aria-selected="false" tabindex="-1" type="button">
         <span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-6"/></svg><span class="premium" title="Funcionalidade premium"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span></span>
@@ -109,6 +113,75 @@
         <div class="tabela__cab" aria-hidden="true"><span>Contato</span><span>Interesse</span><span>Status</span><span>Recebido</span><span></span></div>
         <div id="lista"></div>
       </section>
+    </div>
+
+    <!-- PLANOS -->
+    <div class="aba" id="aba-planos" role="tabpanel" aria-labelledby="tab-planos" hidden>
+      <header class="pag-cab">
+        <div>
+          <h1>Planos vendidos</h1>
+          <p class="sub" id="pl-sub" aria-live="polite"></p>
+        </div>
+        <details class="menu-acoes">
+          <summary class="btn btn--fantasma">Mais ações <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="menu-acoes__lista">
+            <small>Levar as vendas</small>
+            <button type="button" id="pl-csv">Exportar para planilha (CSV)</button>
+            <hr>
+            <small>Dados de exemplo</small>
+            <button type="button" id="pl-exemplos">Carregar exemplos</button>
+            <button type="button" id="pl-apagar-exemplos" hidden>Apagar exemplos</button>
+            <hr>
+            <button type="button" id="pl-limpar" class="perigo">Apagar todas as vendas</button>
+          </div>
+        </details>
+      </header>
+
+      <!-- Conta do período: vendas − despesas = lucro -->
+      <section class="conta" aria-label="Resultado das vendas">
+        <div class="conta__termo"><span>Vendas</span><b id="pl-tot-venda">R$ 0,00</b></div>
+        <span class="conta__op" aria-hidden="true">−</span>
+        <div class="conta__termo"><span>Despesas</span><b id="pl-tot-despesa">R$ 0,00</b></div>
+        <span class="conta__op" aria-hidden="true">=</span>
+        <div class="conta__termo conta__termo--lucro"><span>Lucro</span><b id="pl-tot-lucro">R$ 0,00</b><small id="pl-margem"></small></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-pl-form">
+        <h3 id="h-pl-form">Registrar venda</h3>
+        <form class="form-plano" id="pl-form" novalidate>
+          <div class="campo"><label for="pl-plano">Plano</label>
+            <select class="ctl" id="pl-plano" required></select></div>
+          <div class="campo"><label for="pl-venda">Valor da venda</label>
+            <input class="ctl ctl--dinheiro" id="pl-venda" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 0,00" required></div>
+          <div class="campo"><label for="pl-despesa">Despesa</label>
+            <input class="ctl ctl--dinheiro" id="pl-despesa" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 0,00"></div>
+          <div class="campo campo--lucro"><span class="rotulo" id="pl-lucro-rot">Lucro</span>
+            <output class="lucro-ao-vivo" id="pl-lucro" for="pl-venda pl-despesa" aria-labelledby="pl-lucro-rot">R$ 0,00</output></div>
+          <div class="form-plano__fim">
+            <p class="erro-msg" id="pl-erro" role="alert"></p>
+            <button class="btn btn--fantasma" type="button" id="pl-cancelar" hidden>Cancelar edição</button>
+            <button class="btn btn--marca" type="submit" id="pl-salvar">Registrar venda</button>
+          </div>
+        </form>
+        <p class="nota" style="margin-top:0">O lucro é calculado sozinho: valor da venda menos a despesa.</p>
+      </section>
+
+      <div class="ferramentas">
+        <select class="ctl" id="pl-filtro" aria-label="Filtrar por plano"></select>
+        <span class="total" id="pl-total-lista" aria-live="polite"></span>
+      </div>
+
+      <section class="tabela tabela--planos" aria-label="Vendas registradas">
+        <div class="tabela__cab" aria-hidden="true"><span>Plano</span><span>Venda</span><span>Despesa</span><span>Lucro</span><span></span></div>
+        <div id="pl-lista"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-pl-por">
+        <h3 id="h-pl-por">Lucro por plano</h3>
+        <div class="barras" id="pl-por-plano"></div>
+      </section>
+
+      <p class="rodape-nota">As vendas ficam guardadas só neste navegador. Exporte para planilha de vez em quando para não perder nada.</p>
     </div>
 
     <!-- ACESSOS -->
@@ -220,6 +293,7 @@
 <script src="js/config.js"></script>
 <script src="js/admin-acessos.js" defer></script>
 <script src="js/admin-links.js" defer></script>
+<script src="js/admin-planos.js" defer></script>
 <script src="js/admin.js" defer></script>
 </body>
 </html>

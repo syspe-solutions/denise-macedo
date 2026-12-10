@@ -120,9 +120,6 @@
       $('pl-tot-lucro').textContent = reais(l); sinal($('pl-tot-lucro'), l);
       $('pl-margem').textContent = t.venda ? 'margem de ' + Math.round(l / t.venda * 100) + '%' : '';
       $('pl-tot-titulo').textContent = 'Totais de ' + qual;
-      $('pl-sub').textContent = vendas.length
-        ? vendas.length + (vendas.length === 1 ? ' venda registrada' : ' vendas registradas')
-        : 'Registre cada plano vendido para acompanhar quanto sobra de lucro.';
       $('pl-apagar-exemplos').hidden = !vendas.some(ehExemplo);
     }
 

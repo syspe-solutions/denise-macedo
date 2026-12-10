@@ -137,18 +137,21 @@
         </details>
       </header>
 
-      <!-- Conta do período: vendas − despesas = lucro -->
-      <section class="conta" aria-label="Resultado das vendas">
-        <div class="conta__termo"><span>Vendas</span><b id="pl-tot-venda">R$ 0,00</b></div>
-        <span class="conta__op" aria-hidden="true">−</span>
-        <div class="conta__termo"><span>Despesas</span><b id="pl-tot-despesa">R$ 0,00</b></div>
-        <span class="conta__op" aria-hidden="true">=</span>
-        <div class="conta__termo conta__termo--lucro"><span>Lucro</span><b id="pl-tot-lucro">R$ 0,00</b><small id="pl-margem"></small></div>
+      <div class="chips" id="pl-chips" role="group" aria-label="Filtrar por plano"></div>
+
+      <!-- Totais do filtro escolhido: venda, despesa e lucro -->
+      <section class="totais" aria-labelledby="pl-tot-titulo">
+        <h2 class="sr-only" id="pl-tot-titulo">Totais</h2>
+        <div class="total-caixa"><span>Vendas</span><b id="pl-tot-venda">R$ 0,00</b><small id="pl-tot-venda-nota"></small></div>
+        <div class="total-caixa total-caixa--desp"><span>Despesas</span><b id="pl-tot-despesa">R$ 0,00</b><small id="pl-tot-desp-nota"></small></div>
+        <div class="total-caixa total-caixa--lucro"><span>Lucro</span><b id="pl-tot-lucro">R$ 0,00</b><small id="pl-margem"></small></div>
       </section>
 
       <section class="bloco" aria-labelledby="h-pl-form">
         <h3 id="h-pl-form">Registrar venda</h3>
         <form class="form-plano" id="pl-form" novalidate>
+          <div class="campo campo--cliente"><label for="pl-cliente">Nome do cliente</label>
+            <input class="ctl" id="pl-cliente" type="text" maxlength="120" autocomplete="off" required></div>
           <div class="campo"><label for="pl-plano">Plano</label>
             <select class="ctl" id="pl-plano" required></select></div>
           <div class="campo"><label for="pl-venda">Valor da venda</label>
@@ -167,12 +170,12 @@
       </section>
 
       <div class="ferramentas">
-        <select class="ctl" id="pl-filtro" aria-label="Filtrar por plano"></select>
+        <input class="ctl busca" id="pl-busca" type="search" placeholder="Buscar por nome do cliente" aria-label="Buscar venda por cliente">
         <span class="total" id="pl-total-lista" aria-live="polite"></span>
       </div>
 
       <section class="tabela tabela--planos" aria-label="Vendas registradas">
-        <div class="tabela__cab" aria-hidden="true"><span>Plano</span><span>Venda</span><span>Despesa</span><span>Lucro</span><span></span></div>
+        <div class="tabela__cab" aria-hidden="true"><span>Cliente e plano</span><span>Venda</span><span>Despesa</span><span>Lucro</span><span></span></div>
         <div id="pl-lista"></div>
       </section>
 

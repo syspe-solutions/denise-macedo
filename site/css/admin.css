@@ -190,20 +190,21 @@ body.admin { padding-bottom: 0; font-size: 16px; line-height: 1.5; background: v
 .bloco code { background: var(--papel-2); padding: 1px 6px; border-radius: 6px 1px; font-size: 13.5px; }
 
 /* ---------- Planos (vendas) ----------
-   Conceito: a conta de fechamento de caixa. Os totais aparecem como a própria
-   operação, Vendas − Despesas = Lucro, e o lucro leva o duplo sublinhado das
-   somas contábeis. É a ousadia desta aba; o resto segue o painel. */
-.conta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px clamp(14px, 2.4vw, 28px); padding: 4px 0 18px; border-bottom: 1px solid var(--linha); }
-.conta__termo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.conta__termo span { font: 600 14px var(--texto); color: var(--suave); }
-.conta__termo b { font: 400 clamp(28px, 3.6vw, 40px)/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--tinta); overflow-wrap: anywhere; }
-.conta__termo--lucro b { font-size: clamp(36px, 5vw, 56px); color: #1F6B42; padding-bottom: 4px; border-bottom: 4px double currentColor; align-self: flex-start; }
-.conta__termo--lucro small { font: 600 14px var(--texto); color: var(--suave); margin-top: 6px; }
-.conta__op { font: 400 clamp(26px, 3vw, 36px)/1.25 var(--display); color: var(--marca); padding-bottom: 2px; }
-.conta__termo--lucro { margin-left: 2px; }
-.admin .negativo, .conta__termo--lucro b.negativo { color: var(--erro); }
+   Três caixas em grid (vendas, despesas, lucro) que seguem o filtro de plano.
+   O lucro é a caixa de destaque, escura, com o duplo sublinhado das somas
+   contábeis no valor: é a ousadia desta aba; o resto segue o painel. */
+.totais { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.total-caixa { background: #fff; border: 1px solid var(--linha); border-radius: 18px 4px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.total-caixa span { font: 600 14.5px var(--texto); color: var(--suave); }
+.total-caixa b { font: 400 clamp(28px, 3.2vw, 40px)/1.15 var(--display); font-variant-numeric: tabular-nums; color: var(--tinta); overflow-wrap: anywhere; }
+.total-caixa small { font: 500 14px/1.45 var(--texto); color: var(--suave); }
+.total-caixa--lucro { background: var(--tinta); border-color: var(--tinta); }
+.total-caixa--lucro span, .total-caixa--lucro small { color: var(--menta-texto); }
+.total-caixa--lucro b { color: #fff; align-self: flex-start; padding-bottom: 3px; border-bottom: 4px double var(--menta-texto); }
+.total-caixa--lucro b.negativo { color: #FFB4AB; border-bottom-color: #FFB4AB; }
+.admin .negativo { color: var(--erro); }
 
-.form-plano { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)) minmax(0, 1fr); gap: 16px; align-items: end; }
+.form-plano { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
 .ctl--dinheiro { font-variant-numeric: tabular-nums; text-align: right; }
 .admin .campo--lucro .rotulo { font: 600 14px var(--texto); letter-spacing: 0; text-transform: none; color: var(--tinta); }
 .lucro-ao-vivo { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; padding: 0 14px; background: var(--menta-claro); border-radius: 12px 3px; font: 700 17px var(--texto); font-variant-numeric: tabular-nums; color: #1F6B42; }
@@ -231,7 +232,10 @@ body.admin { padding-bottom: 0; font-size: 16px; line-height: 1.5; background: v
   .tabela--planos .tabela__cab { display: none; }
   .venda { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "plano plano plano" "v d l" "acoes acoes acoes"; padding: 16px; }
   .venda__plano { grid-area: plano; }
-  .venda__num { text-align: left; white-space: normal; min-width: 0; }
+  .venda { gap: 12px 8px; }
+  .venda__num { text-align: left; white-space: normal; min-width: 0; background: var(--papel); border-radius: 10px 2px; padding: 8px 10px; font-size: 14.5px; }
+  .venda__num--lucro { background: var(--menta-claro); }
+  .venda__num--lucro.negativo { background: #FBEDEB; }
   .venda__num--desp { white-space: nowrap; }
   .venda__rot { display: block; font: 600 12.5px var(--texto); color: var(--suave); }
   .venda__acoes { grid-area: acoes; justify-content: flex-start; min-width: 0; }
@@ -244,6 +248,7 @@ body.admin { padding-bottom: 0; font-size: 16px; line-height: 1.5; background: v
 @media (max-width: 1000px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-plano { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .campo--cliente { grid-column: 1 / -1; }
   .grade-ac { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
@@ -274,7 +279,9 @@ body.admin { padding-bottom: 0; font-size: 16px; line-height: 1.5; background: v
   .pag-cab { align-items: flex-start; }
   .form-plano { grid-template-columns: minmax(0, 1fr); }
   .form-plano__fim .btn { flex: 1 1 100%; }
-  .conta__op { display: none; }
-  .conta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .conta__termo--lucro { grid-column: 1 / -1; }
+  .totais { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .total-caixa { padding: 14px; }
+  .total-caixa b { font-size: clamp(20px, 6.2vw, 28px); white-space: nowrap; overflow-wrap: normal; }
+  .total-caixa--lucro b { font-size: clamp(28px, 9vw, 36px); }
+  .total-caixa--lucro { grid-column: 1 / -1; }
 }

@@ -21,14 +21,14 @@
 
   function iniciar(ctx) {
     var h = ctx.h, $ = ctx.$;
-    var vendas = [], editando = null, filtro = '';
+    var vendas = [], editando = null, filtro = '', busca = '', chips = {};
 
     function carregar() {
       var l = ctx.lerJSON(K_VENDAS, []);
       vendas = (Array.isArray(l) ? l : []).map(function (v) {
         var d = new Date(v && v.criadoEm);
         return {
-          id: String(v.id || ctx.uid()).slice(0, 40), plano: PLANOS[v.plano] ? v.plano : 'outro',
+          id: String(v.id || ctx.uid()).slice(0, 40), cliente: String(v.cliente || '').slice(0, 120), plano: PLANOS[v.plano] ? v.plano : 'outro',
           venda: inteiro(v.venda), despesa: inteiro(v.despesa), criadoEm: isNaN(d) ? new Date().toISOString() : d.toISOString()
         };
       });
@@ -51,14 +51,17 @@
     }
     [campoVenda, campoDesp].forEach(function (c) { c.addEventListener('input', mascarar); });
 
-    var sel = $('pl-plano'), fil = $('pl-filtro');
+    var sel = $('pl-plano'), campoCliente = $('pl-cliente');
     sel.appendChild(h('option', { value: '' }, 'Escolha o plano'));
-    fil.appendChild(h('option', { value: '' }, 'Todos os planos'));
-    Object.keys(PLANOS).forEach(function (k) {
-      sel.appendChild(h('option', { value: k }, PLANOS[k]));
-      fil.appendChild(h('option', { value: k }, PLANOS[k]));
+    Object.keys(PLANOS).forEach(function (k) { sel.appendChild(h('option', { value: k }, PLANOS[k])); });
+
+    // Filtro por plano: botões com contagem; vale para os totais e para a lista
+    [''].concat(Object.keys(PLANOS)).forEach(function (k) {
+      var b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(k === '') }, k ? PLANOS[k] : 'Todos', h('b', {}, '0'));
+      b.addEventListener('click', function () { filtro = k; render(); });
+      chips[k] = b; $('pl-chips').appendChild(b);
     });
-    fil.addEventListener('change', function () { filtro = fil.value; renderLista(); });
+    $('pl-busca').addEventListener('input', function (e) { busca = e.target.value.trim().toLowerCase(); renderLista(); });
 
     /* ---------- Formulário ---------- */
     function limparForm() {
@@ -68,40 +71,55 @@
       atualizarLucro(); renderLista();
     }
     function editar(v) {
-      editando = v.id; sel.value = v.plano;
+      editando = v.id; sel.value = v.plano; campoCliente.value = v.cliente;
       campoVenda.value = reais(v.venda); campoDesp.value = v.despesa ? reais(v.despesa) : '';
       $('pl-salvar').textContent = 'Salvar alteração'; $('pl-cancelar').hidden = false;
       $('h-pl-form').textContent = 'Editar venda';
       $('pl-erro').textContent = ''; atualizarLucro(); renderLista();
-      $('pl-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); sel.focus({ preventScroll: true });
+      $('pl-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); campoCliente.focus({ preventScroll: true });
     }
     $('pl-cancelar').addEventListener('click', limparForm);
     $('pl-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      var erro = $('pl-erro'), venda = centavos(campoVenda.value), despesa = centavos(campoDesp.value);
+      var erro = $('pl-erro'), cliente = campoCliente.value.trim().replace(/\s+/g, ' ').slice(0, 120), venda = centavos(campoVenda.value), despesa = centavos(campoDesp.value);
       erro.textContent = '';
+      if (!cliente) { erro.textContent = 'Informe o nome do cliente.'; campoCliente.focus(); return; }
       if (!sel.value) { erro.textContent = 'Escolha o plano.'; sel.focus(); return; }
       if (!venda) { erro.textContent = 'Informe o valor da venda.'; campoVenda.focus(); return; }
       if (editando) {
-        vendas.forEach(function (v) { if (v.id === editando) { v.plano = sel.value; v.venda = venda; v.despesa = despesa; } });
+        vendas.forEach(function (v) { if (v.id === editando) { v.cliente = cliente; v.plano = sel.value; v.venda = venda; v.despesa = despesa; } });
         ctx.aviso('Venda atualizada.');
       } else {
-        vendas.push({ id: ctx.uid(), plano: sel.value, venda: venda, despesa: despesa, criadoEm: new Date().toISOString() });
+        vendas.push({ id: ctx.uid(), cliente: cliente, plano: sel.value, venda: venda, despesa: despesa, criadoEm: new Date().toISOString() });
         ctx.aviso('Venda registrada.');
       }
-      salvar(); limparForm(); render(); sel.focus();
+      salvar(); limparForm(); render(); campoCliente.focus();
     });
 
     /* ---------- Totais ---------- */
     function totais(lista) {
       return lista.reduce(function (t, v) { t.venda += v.venda; t.despesa += v.despesa; return t; }, { venda: 0, despesa: 0 });
     }
+    function doFiltro() { return vendas.filter(function (v) { return !filtro || v.plano === filtro; }); }
+    function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
     function renderTotais() {
-      var t = totais(vendas), l = t.venda - t.despesa;
+      var cont = { '': vendas.length };
+      Object.keys(PLANOS).forEach(function (k) { cont[k] = 0; });
+      vendas.forEach(function (v) { cont[v.plano]++; });
+      Object.keys(chips).forEach(function (k) {
+        chips[k].querySelector('b').textContent = cont[k];
+        chips[k].setAttribute('aria-pressed', String(filtro === k));
+        chips[k].hidden = k !== '' && !cont[k] && filtro !== k; // planos sem venda não poluem o filtro
+      });
+      var lista = doFiltro(), t = totais(lista), l = t.venda - t.despesa;
+      var qual = filtro ? PLANOS[filtro].toLowerCase() : 'todos os planos';
+      $('pl-tot-venda-nota').textContent = plural(lista.length, 'venda', 'vendas') + ' · ' + qual;
+      $('pl-tot-desp-nota').textContent = t.venda ? Math.round(t.despesa / t.venda * 100) + '% do valor vendido' : '';
       $('pl-tot-venda').textContent = reais(t.venda);
       $('pl-tot-despesa').textContent = reais(t.despesa);
       $('pl-tot-lucro').textContent = reais(l); sinal($('pl-tot-lucro'), l);
       $('pl-margem').textContent = t.venda ? 'margem de ' + Math.round(l / t.venda * 100) + '%' : '';
+      $('pl-tot-titulo').textContent = 'Totais de ' + qual;
       $('pl-sub').textContent = vendas.length
         ? vendas.length + (vendas.length === 1 ? ' venda registrada' : ' vendas registradas')
         : 'Registre cada plano vendido para acompanhar quanto sobra de lucro.';
@@ -113,14 +131,14 @@
       var nome = PLANOS[v.plano], l = lucro(v);
       var data = new Date(v.criadoEm).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
       return h('div', { class: 'venda' + (v.id === editando ? ' venda--editando' : ''), 'data-id': v.id },
-        h('div', { class: 'venda__plano' }, h('b', {}, nome), h('span', {}, data + (ehExemplo(v) ? ' · exemplo' : ''))),
+        h('div', { class: 'venda__plano' }, h('b', {}, v.cliente || '(sem nome)'), h('span', {}, nome + ' · ' + data + (ehExemplo(v) ? ' · exemplo' : ''))),
         h('div', { class: 'venda__num' }, h('span', { class: 'venda__rot' }, 'Venda'), reais(v.venda)),
         h('div', { class: 'venda__num venda__num--desp' }, h('span', { class: 'venda__rot' }, 'Despesa'), v.despesa ? '−\u00a0' + reais(v.despesa) : '—'),
         h('div', { class: 'venda__num venda__num--lucro' + (l < 0 ? ' negativo' : '') }, h('span', { class: 'venda__rot' }, 'Lucro'), reais(l)),
         h('div', { class: 'venda__acoes' },
-          h('button', { class: 'btn btn--fantasma btn--mini', type: 'button', 'aria-label': 'Editar venda de ' + nome + ' de ' + data, onclick: function () { editar(v); } }, 'Editar'),
-          h('button', { class: 'btn btn--perigo btn--mini', type: 'button', 'aria-label': 'Excluir venda de ' + nome + ' de ' + data, onclick: function () {
-            if (!confirm('Excluir esta venda de ' + nome + '? Isso não pode ser desfeito.')) return;
+          h('button', { class: 'btn btn--fantasma btn--mini', type: 'button', 'aria-label': 'Editar venda de ' + nome + ' para ' + (v.cliente || 'cliente sem nome'), onclick: function () { editar(v); } }, 'Editar'),
+          h('button', { class: 'btn btn--perigo btn--mini', type: 'button', 'aria-label': 'Excluir venda de ' + nome + ' para ' + (v.cliente || 'cliente sem nome'), onclick: function () {
+            if (!confirm('Excluir a venda de ' + nome + (v.cliente ? ' para ' + v.cliente : '') + '? Isso não pode ser desfeito.')) return;
             vendas = vendas.filter(function (x) { return x.id !== v.id; });
             if (editando === v.id) limparForm();
             salvar(); render();
@@ -128,16 +146,15 @@
     }
     function renderLista() {
       var alvo = $('pl-lista'); alvo.textContent = '';
-      var lista = vendas.filter(function (v) { return !filtro || v.plano === filtro; })
+      var base = doFiltro();
+      var lista = base.filter(function (v) { return !busca || v.cliente.toLowerCase().indexOf(busca) > -1; })
         .sort(function (a, b) { return a.criadoEm < b.criadoEm ? 1 : -1; });
       var t = totais(lista);
-      $('pl-total-lista').textContent = filtro && lista.length
-        ? lista.length + ' de ' + vendas.length + ' · lucro ' + reais(t.venda - t.despesa)
-        : '';
+      $('pl-total-lista').textContent = busca && lista.length ? lista.length + ' de ' + plural(base.length, 'venda', 'vendas') + ' · lucro ' + reais(t.venda - t.despesa) : '';
       if (!lista.length) {
         alvo.appendChild(h('div', { class: 'vazio' },
-          h('h2', {}, vendas.length ? 'Nenhuma venda deste plano' : 'Nenhuma venda ainda'),
-          h('p', {}, vendas.length ? 'Escolha outro plano no filtro para ver as demais.' : 'Use o formulário acima para registrar a primeira. Para ver a tela preenchida, abra “Mais ações” e use “Carregar exemplos”.')));
+          h('h2', {}, vendas.length ? 'Nenhuma venda com esse filtro' : 'Nenhuma venda ainda'),
+          h('p', {}, vendas.length ? 'Limpe a busca ou escolha outro plano para ver as demais.' : 'Use o formulário acima para registrar a primeira. Para ver a tela preenchida, abra “Mais ações” e use “Carregar exemplos”.')));
         return;
       }
       lista.forEach(function (v) { alvo.appendChild(linha(v)); });
@@ -163,28 +180,29 @@
       });
     }
 
-    function render() { renderTotais(); renderLista(); renderPorPlano(); }
+    function render() { if (filtro && !vendas.some(function (v) { return v.plano === filtro; })) filtro = '';
+      renderTotais(); renderLista(); renderPorPlano(); }
 
     /* ---------- Mais ações ---------- */
     $('pl-csv').addEventListener('click', function () {
       if (!vendas.length) { ctx.aviso('Nenhuma venda para exportar.'); return; }
-      var cab = ['Data', 'Plano', 'Valor da venda', 'Despesa', 'Lucro'];
+      var cab = ['Data', 'Cliente', 'Plano', 'Valor da venda', 'Despesa', 'Lucro'];
       var num = function (c) { return (c / 100).toFixed(2).replace('.', ','); };
       var linhas = vendas.slice().sort(function (a, b) { return a.criadoEm < b.criadoEm ? -1 : 1; }).map(function (v) {
-        return [new Date(v.criadoEm).toLocaleDateString('pt-BR'), PLANOS[v.plano], num(v.venda), num(v.despesa), num(lucro(v))].map(ctx.celula).join(';');
+        return [new Date(v.criadoEm).toLocaleDateString('pt-BR'), v.cliente, PLANOS[v.plano], num(v.venda), num(v.despesa), num(lucro(v))].map(ctx.celula).join(';');
       });
       ctx.baixar('vendas-planos-denise.csv', 'text/csv;charset=utf-8', '﻿' + [cab.map(ctx.celula).join(';')].concat(linhas).join('\r\n'));
     });
     $('pl-exemplos').addEventListener('click', function () {
       var dia = 86400000, agora = Date.now(), base = [
-        ['saude', 89000, 31000, 1], ['pet', 12900, 3500, 3], ['vida', 45000, 9000, 6],
-        ['auto', 240000, 168000, 11], ['dental', 6990, 2100, 15], ['saude', 152000, 61000, 22], ['viagem', 31500, 34000, 27]
+        ['Camila Duarte', 'saude', 89000, 31000, 1], ['Luana Freitas', 'pet', 12900, 3500, 3], ['Paulo Henrique Lima', 'vida', 45000, 9000, 6],
+        ['Rafael Teixeira', 'auto', 240000, 168000, 11], ['Marcos Vieira', 'dental', 6990, 2100, 15], ['Mariana Albuquerque', 'saude', 152000, 61000, 22], ['Joana Pessoa', 'viagem', 31500, 34000, 27]
       ];
       var ids = {}; vendas.forEach(function (v) { ids[v.id] = true; });
       var n = 0;
       base.forEach(function (b, i) {
         var id = 'exemplo-' + i; if (ids[id]) return;
-        vendas.push({ id: id, plano: b[0], venda: b[1], despesa: b[2], criadoEm: new Date(agora - b[3] * dia).toISOString() }); n++;
+        vendas.push({ id: id, cliente: b[0], plano: b[1], venda: b[2], despesa: b[3], criadoEm: new Date(agora - b[4] * dia).toISOString() }); n++;
       });
       salvar(); render(); ctx.aviso(n ? 'Exemplos carregados. Eles aparecem marcados como exemplo.' : 'Os exemplos já estão na lista.');
     });
